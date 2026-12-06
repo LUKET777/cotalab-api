@@ -1,2 +1,61 @@
 # cotalab-api
-API do CotaLab, responsável por registrar cotistas, aplicações e resgates e calcular o PL e a cota de um fundo de investimentos ficticío. Ela recebe os pedidos da tela, aplica as regras do fundo e guarda os dados no banco. Construída com Python, FastAPI, SQLAlchemy e PostgreSQL.
+
+API do CotaLab, responsável por registrar cotistas, aplicações e resgates e calcular o PL e a cota de um fundo de investimentos fictício. Ela recebe os pedidos da tela, aplica as regras do fundo e guarda os dados no banco. Construída com Python, FastAPI, SQLAlchemy e PostgreSQL.
+
+## Como rodar
+
+Pré-requisitos: Python 3.15 e Docker Desktop.
+
+1. Crie o arquivo `.env` a partir do exemplo e troque a senha:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. Suba o banco PostgreSQL:
+
+   ```powershell
+   docker compose up -d
+   ```
+
+3. Crie o ambiente virtual, ative-o e instale as dependências (só na primeira vez):
+
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
+
+4. Rode a API com um único comando:
+
+   ```powershell
+   uvicorn app.main:app --reload
+   ```
+
+5. Teste em http://127.0.0.1:8000/health. A documentação interativa está em http://127.0.0.1:8000/docs.
+
+## Estrutura de pastas
+
+```
+app/
+├── main.py          cria a aplicação e encaixa os routers
+├── config.py        lê as configurações do .env
+├── database.py      cria a conexão com o PostgreSQL
+├── routers/         recebe o pedido HTTP e devolve a resposta com o status; não tem regra de negócio
+├── services/        aplica as regras e decide o resultado; não conhece HTTP nem SQL
+├── repositories/    único lugar que conversa com o banco; só consulta e grava, sem decidir nada
+└── schemas/         define os campos da resposta (molde Pydantic) e alimenta a documentação em /docs
+```
+
+Caminho de uma requisição: `router → service → repository → banco`, e a resposta volta pelo mesmo caminho.
+
+## Health check
+
+`GET /health` informa se a API está de pé e se consegue falar com o banco.
+
+| Situação | Status HTTP | JSON |
+|---|---|---|
+| Banco ligado | 200 | `{"status": "disponivel", "banco": "funcionando"}` |
+| Banco desligado | 503 | `{"status": "indisponivel", "banco": "fora do ar"}` |
+
+Se o banco não responder em 3 segundos, ele é considerado fora do ar. O erro completo vai só para o log do servidor, nunca para a resposta.
