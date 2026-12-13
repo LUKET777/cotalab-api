@@ -10,6 +10,13 @@ MENSAGENS = {
     "literal_error": "valor inválido, use um destes: {expected}",
     "int_parsing": "deve ser um número inteiro",
     "json_invalid": "JSON mal formatado",
+    "value_error": "{error}",
+    "greater_than": "deve ser maior que {gt}",
+    "decimal_parsing": "deve ser um número",
+    "decimal_max_digits": "deve ter no máximo {max_digits} dígitos",
+    "decimal_max_places": "deve ter no máximo {decimal_places} casas decimais",
+    "decimal_whole_digits": "deve ter no máximo {whole_digits} dígitos antes da vírgula",
+    "date_from_datetime_parsing": "data inválida, use o formato AAAA-MM-DD",
 }
 
 
