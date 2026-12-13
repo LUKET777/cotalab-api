@@ -30,6 +30,7 @@ Pré-requisitos: Python 3.15 e Docker Desktop.
 
    ```powershell
    uvicorn app.main:app --reload
+   alembic upgrade head
    ```
 
 5. Teste em http://127.0.0.1:8000/health. A documentação interativa está em http://127.0.0.1:8000/docs.
