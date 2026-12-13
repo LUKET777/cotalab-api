@@ -4,3 +4,5 @@ sqlalchemy
 psycopg[binary]
 pydantic-settings
 alembic
+pytest
+httpx
