@@ -60,3 +60,16 @@ Caminho de uma requisição: `router → service → repository → banco`, e a 
 | Banco desligado | 503 | `{"status": "indisponivel", "banco": "fora do ar"}` |
 
 Se o banco não responder em 3 segundos, ele é considerado fora do ar. O erro completo vai só para o log do servidor, nunca para a resposta.
+
+## Importar preços de fechamento
+
+```powershell
+python -m app.jobs.importar_precos --data 2026-12-11
+```
+
+- Importa os ativos do tipo `acao` pela [brapi](https://brapi.dev).
+- Rodar de novo na mesma data atualiza o preço, sem duplicar.
+- A falha em um ativo é registrada no log e os outros continuam. O comando termina com código 1.
+- Dia sem pregão não grava nada.
+- `BRAPI_TOKEN` (no `.env`) é necessário para tickers além de PETR4, VALE3, MGLU3 e ITUB4.
+- O plano gratuito da brapi cobre os últimos 3 meses.
