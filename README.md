@@ -73,3 +73,15 @@ python -m app.jobs.importar_precos --data 2026-12-11
 - Dia sem pregão não grava nada.
 - `BRAPI_TOKEN` (no `.env`) é necessário para tickers além de PETR4, VALE3, MGLU3 e ITUB4.
 - O plano gratuito da brapi cobre os últimos 3 meses.
+
+## Importar o CDI diário
+
+```powershell
+python -m app.jobs.importar_cdi --data 2026-12-11
+```
+
+- Busca a série 12 do SGS, a API pública do Banco Central (sem token).
+- A taxa é gravada em % ao dia.
+- Rodar de novo na mesma data atualiza a taxa, sem duplicar.
+- Dia sem CDI (fim de semana ou feriado) gera um aviso e não grava nada.
+- Se a API falhar, o erro é registrado no log e o comando termina com código 1.

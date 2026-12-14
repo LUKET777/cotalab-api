@@ -2,6 +2,7 @@ from app.models.base import Base
 from app.models.fundo import Fundo
 from app.models.ativo import Ativo
 from app.models.boleta import Boleta
+from app.models.cdi_diario import CdiDiario
 from app.models.cota_diaria import CotaDiaria
 from app.models.movimentacao_cotista import MovimentacaoCotista
 from app.models.preco_diario import PrecoDiario
@@ -11,6 +12,7 @@ __all__ = [
     "Fundo",
     "Ativo",
     "Boleta",
+    "CdiDiario",
     "CotaDiaria",
     "MovimentacaoCotista",
     "PrecoDiario",
