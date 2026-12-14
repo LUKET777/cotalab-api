@@ -1,6 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
+from datetime import date
 from app.models import Boleta
 
 
@@ -17,3 +17,10 @@ def criar(db: Session, boleta: Boleta) -> Boleta:
     db.commit()
     db.refresh(boleta)
     return boleta
+
+def listar_do_fundo_ate(db: Session, fundo_id: int, data: date) -> list[Boleta]:
+    consulta = select(Boleta).where(
+        Boleta.fundo_id == fundo_id,
+        Boleta.data <= data,
+    )
+    return list(db.scalars(consulta))
