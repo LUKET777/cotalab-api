@@ -6,6 +6,7 @@ pydantic-settings
 alembic
 pyjwt
 argon2-cffi
+anthropic
 httpx
 pytest
 pytest-cov

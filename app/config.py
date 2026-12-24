@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     jwt_horas: int = 8
     cors_origens: str = "http://localhost:5173"
 
+    anthropic_api_key: str | None = None
+    ia_modelo: str = "claude-sonnet-5-6"
+
     demo_senha: str | None = None
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
