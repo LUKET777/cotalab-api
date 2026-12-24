@@ -39,7 +39,7 @@ PLANILHA = {  # ticker: (nome, tipo, quantidade, preços dos 5 dias)
 }
 DEMO = {  # ticker: (nome, tipo, quantidade, preço inicial, alta no ano, balanço)
     "DELT3": ("Delta (fictícia)", "acao", 8000, 25, 0.22, 0.05),
-    "EPSI4": ("Épsilon (fictícia)", "acao", 3000, 60, 0.12, 0.07),
+    "EPSI4": ("Épsilon (fictícia)", "acao", 3000, 60, 0.12, 0.05),
     "TITU27": ("Título público fictício", "titulo_publico", 500, 900, 0.14, 0.0),
 }
 
