@@ -1186,6 +1186,59 @@
           }
         ]
       }
+    },
+    "/fundos/{fundo_id}/assistente": {
+      "post": {
+        "tags": [
+          "IA"
+        ],
+        "summary": "Perguntar ao assistente",
+        "description": "Resposta em streaming (Server-Sent Events). Eventos: ferramenta, texto, erro e fim (com os dados consultados).",
+        "operationId": "perguntar_fundos__fundo_id__assistente_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fundo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Fundo Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pergunta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1730,6 +1783,21 @@
           "quantidade_cotas"
         ],
         "title": "MovimentacaoResponse"
+      },
+      "Pergunta": {
+        "properties": {
+          "pergunta": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Pergunta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pergunta"
+        ],
+        "title": "Pergunta"
       },
       "Periodo": {
         "properties": {

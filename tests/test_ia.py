@@ -1,0 +1,100 @@
+"""IA testada com um cliente falso: nenhum teste chama a API de verdade."""
+
+import json
+from types import SimpleNamespace as N
+
+import anthropic
+import httpx
+
+from app.config import settings
+from app.ia.cliente import get_cliente_ia
+from app.main import app
+
+USO = N(input_tokens=1000, output_tokens=100)
+
+
+class Stream:
+    def __init__(self, textos, resposta):
+        self.text_stream = textos
+        self.resposta = resposta
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *erro):
+        return False
+
+    def get_final_message(self):
+        return self.resposta
+
+
+class Falso:
+    def __init__(self, rodadas=(), nota=None, erro=None):
+        self.rodadas = list(rodadas)
+        self.nota = nota
+        self.erro = erro
+        self.pedidos = []
+        self.messages = self
+
+    def stream(self, **pedido):
+        if self.erro:
+            raise self.erro
+        self.pedidos.append(pedido)
+        return self.rodadas.pop(0)
+
+    def parse(self, **pedido):
+        return N(parsed_output=self.nota, usage=USO)
+
+
+def usar(falso):
+    app.dependency_overrides[get_cliente_ia] = lambda: falso
+    return falso
+
+
+def eventos(resposta):
+    return [json.loads(x[6:]) for x in resposta.text.split("\n\n") if x]
+
+
+def rodada_com_ferramenta():
+    bloco = N(type="tool_use", id="t1", name="rentabilidade", input={})
+    return Stream([], N(stop_reason="tool_use", content=[bloco], usage=USO))
+
+
+def rodada_final():
+    return Stream(["A cota ", "subiu."], N(stop_reason="end_turn", usage=USO))
+
+
+def perguntar(cliente):
+    return cliente.post("/fundos/1/assistente", json={"pergunta": "Por que mudou?"})
+
+
+def test_usa_ferramenta_e_faz_streaming(cliente):
+    falso = usar(Falso([rodada_com_ferramenta(), rodada_final()]))
+
+    recebidos = eventos(perguntar(cliente))
+
+    assert [e["tipo"] for e in recebidos] == ["ferramenta", "texto", "texto", "fim"]
+    assert recebidos[0]["nome"] == "rentabilidade"
+    assert recebidos[-1]["consultas"][0]["ferramenta"] == "rentabilidade"
+    devolvido = falso.pedidos[1]["messages"][-1]["content"][0]
+    assert devolvido["tool_use_id"] == "t1" and not devolvido["is_error"]
+
+
+def test_falha_da_ia_vira_mensagem_amigavel(cliente):
+    erro = anthropic.APIConnectionError(request=httpx.Request("POST", "http://x"))
+    usar(Falso(erro=erro))
+
+    recebidos = eventos(perguntar(cliente))
+
+    assert recebidos[0]["tipo"] == "erro"
+    assert "Tente novamente" in recebidos[0]["mensagem"]
+
+
+def test_sem_chave_a_ia_fica_desligada(cliente, monkeypatch):
+    monkeypatch.setattr(settings, "anthropic_api_key", None)
+    assert perguntar(cliente).status_code == 503
+
+
+def test_outro_usuario_nao_pergunta_sobre_o_fundo(outro):
+    usar(Falso())
+    assert perguntar(outro).status_code == 404
