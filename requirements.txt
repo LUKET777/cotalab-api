@@ -9,3 +9,4 @@ argon2-cffi
 httpx
 pytest
 pytest-cov
+ruff

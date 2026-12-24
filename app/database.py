@@ -1,5 +1,5 @@
-from sqlalchemy.orm import Session
 from sqlalchemy import URL, create_engine
+from sqlalchemy.orm import Session
 
 from app.config import settings
 
@@ -13,6 +13,7 @@ url = URL.create(
 )
 
 engine = create_engine(url, connect_args={"connect_timeout": 3})
+
 
 def get_db():
     with Session(engine) as session:
