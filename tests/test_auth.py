@@ -33,7 +33,7 @@ def test_email_repetido_e_senha_errada(cliente):
 
 def test_sem_token_ou_com_token_falso(cliente):
     anonimo = TestClient(app)
-    for rota in ["/fundos", "/ativos"]:
+    for rota in ["/fundos", "/ativos", "/ia/uso"]:
         assert anonimo.get(rota).status_code == 401
     falso = jwt.encode({"sub": "1", "exp": 9999999999}, "x" * 40, algorithm="HS256")
     resposta = anonimo.get("/fundos", headers={"Authorization": f"Bearer {falso}"})

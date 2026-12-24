@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.ia.ferramentas import FERRAMENTAS, ROTULOS, executar
+from app.models import UsoIa
+from app.services import uso_ia
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +36,7 @@ Hoje é {hoje}."""
 def responder(
     db: Session,
     cliente: anthropic.Anthropic,
+    uso: UsoIa,
     fundo_id: int,
     usuario_id: int,
     pergunta: str,
@@ -54,6 +57,10 @@ def responder(
                 for texto in stream.text_stream:
                     yield {"tipo": "texto", "texto": texto}
                 resposta = stream.get_final_message()
+
+            uso_ia.somar(
+                db, uso, resposta.usage.input_tokens, resposta.usage.output_tokens
+            )
 
             if resposta.stop_reason != "tool_use":
                 if resposta.stop_reason == "max_tokens":

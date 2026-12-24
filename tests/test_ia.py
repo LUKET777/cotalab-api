@@ -5,6 +5,7 @@ from types import SimpleNamespace as N
 
 import anthropic
 import httpx
+import pytest
 
 from app.config import settings
 from app.ia.cliente import get_cliente_ia
@@ -69,7 +70,7 @@ def perguntar(cliente):
     return cliente.post("/fundos/1/assistente", json={"pergunta": "Por que mudou?"})
 
 
-def test_usa_ferramenta_e_faz_streaming(cliente):
+def test_usa_ferramenta_faz_streaming_e_registra_custo(cliente):
     falso = usar(Falso([rodada_com_ferramenta(), rodada_final()]))
 
     recebidos = eventos(perguntar(cliente))
@@ -79,6 +80,16 @@ def test_usa_ferramenta_e_faz_streaming(cliente):
     assert recebidos[-1]["consultas"][0]["ferramenta"] == "rentabilidade"
     devolvido = falso.pedidos[1]["messages"][-1]["content"][0]
     assert devolvido["tool_use_id"] == "t1" and not devolvido["is_error"]
+    [uso] = cliente.get("/ia/uso").json()
+    assert uso["tokens_entrada"] == 2000 and uso["tokens_saida"] == 200
+    assert float(uso["custo_usd"]) == pytest.approx(0.006)
+
+
+def test_limite_diario(cliente, monkeypatch):
+    monkeypatch.setattr(settings, "ia_limite_diario", 1)
+    usar(Falso([rodada_final()]))
+    assert perguntar(cliente).status_code == 200
+    assert perguntar(cliente).status_code == 429
 
 
 def test_falha_da_ia_vira_mensagem_amigavel(cliente):

@@ -1234,6 +1234,9 @@
           "422": {
             "description": "Dados inválidos, com a mensagem de cada campo"
           },
+          "429": {
+            "description": "Limite diário de uso da IA atingido"
+          },
           "503": {
             "description": "Serviço indisponível"
           }
@@ -1290,11 +1293,58 @@
           "422": {
             "description": "Dados inválidos, com a mensagem de cada campo"
           },
+          "429": {
+            "description": "Limite diário de uso da IA atingido"
+          },
           "502": {
             "description": "A API de IA falhou"
           },
           "503": {
             "description": "Serviço indisponível"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/ia/uso": {
+      "get": {
+        "tags": [
+          "IA"
+        ],
+        "summary": "Meu uso de IA",
+        "description": "Tokens e custo estimado das últimas 50 chamadas.",
+        "operationId": "uso_ia_uso_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UsoIaResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Uso Ia Uso Get"
+                },
+                "example": [
+                  {
+                    "criado_em": "2026-12-11T10:00:00Z",
+                    "recurso": "assistente",
+                    "modelo": "claude-sonnet-5-6",
+                    "tokens_entrada": 1500,
+                    "tokens_saida": 300,
+                    "custo_usd": "0.006000"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
           }
         },
         "security": [
@@ -2129,6 +2179,45 @@
           "access_token"
         ],
         "title": "TokenResponse"
+      },
+      "UsoIaResponse": {
+        "properties": {
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "recurso": {
+            "type": "string",
+            "title": "Recurso"
+          },
+          "modelo": {
+            "type": "string",
+            "title": "Modelo"
+          },
+          "tokens_entrada": {
+            "type": "integer",
+            "title": "Tokens Entrada"
+          },
+          "tokens_saida": {
+            "type": "integer",
+            "title": "Tokens Saida"
+          },
+          "custo_usd": {
+            "type": "string",
+            "title": "Custo Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "criado_em",
+          "recurso",
+          "modelo",
+          "tokens_entrada",
+          "tokens_saida",
+          "custo_usd"
+        ],
+        "title": "UsoIaResponse"
       },
       "UsuarioResponse": {
         "properties": {

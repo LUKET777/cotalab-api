@@ -1,8 +1,8 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Pergunta(BaseModel):
@@ -36,3 +36,14 @@ class ItemNota(BaseModel):
 class NotaResponse(BaseModel):
     data: date
     itens: list[ItemNota] = Field(min_length=1, max_length=100)
+
+
+class UsoIaResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    criado_em: datetime
+    recurso: str
+    modelo: str
+    tokens_entrada: int
+    tokens_saida: int
+    custo_usd: Decimal

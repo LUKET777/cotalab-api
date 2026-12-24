@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,6 +17,9 @@ class Settings(BaseSettings):
 
     anthropic_api_key: str | None = None
     ia_modelo: str = "claude-sonnet-5-6"
+    ia_limite_diario: int = 20
+    ia_preco_entrada: Decimal = Decimal("2")  # US$ por milhão de tokens
+    ia_preco_saida: Decimal = Decimal("10")
 
     demo_senha: str | None = None
 

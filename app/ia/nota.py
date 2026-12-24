@@ -9,8 +9,10 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.errors import ErroDeNegocio
+from app.models import UsoIa
 from app.repositories import ativo as ativo_repository
 from app.schemas.ia import NotaExtraida, NotaResponse
+from app.services import uso_ia
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +33,9 @@ class IaFalhou(ErroDeNegocio):
     mensagem = "Não consegui falar com a IA agora. Tente novamente em instantes."
 
 
-def extrair(db: Session, cliente: anthropic.Anthropic, pdf: bytes) -> NotaResponse:
+def extrair(
+    db: Session, cliente: anthropic.Anthropic, uso: UsoIa, pdf: bytes
+) -> NotaResponse:
     try:
         resposta = cliente.messages.parse(
             model=settings.ia_modelo,
@@ -60,6 +64,7 @@ def extrair(db: Session, cliente: anthropic.Anthropic, pdf: bytes) -> NotaRespon
     except ValidationError:
         raise NotaIlegivel
 
+    uso_ia.somar(db, uso, resposta.usage.input_tokens, resposta.usage.output_tokens)
     extraida = resposta.parsed_output
     if extraida is None:
         raise NotaIlegivel

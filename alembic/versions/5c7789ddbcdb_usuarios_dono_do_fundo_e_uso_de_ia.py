@@ -30,6 +30,24 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("email"),
     )
+    op.create_table(
+        "uso_ia",
+        sa.Column("id", sa.Integer(), nullable=False),
+        sa.Column("usuario_id", sa.Integer(), nullable=False),
+        sa.Column("dia", sa.Date(), nullable=False),
+        sa.Column("criado_em", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("recurso", sa.String(length=20), nullable=False),
+        sa.Column("modelo", sa.String(length=60), nullable=False),
+        sa.Column("tokens_entrada", sa.Integer(), nullable=False),
+        sa.Column("tokens_saida", sa.Integer(), nullable=False),
+        sa.Column("custo_usd", sa.Numeric(precision=12, scale=6), nullable=False),
+        sa.ForeignKeyConstraint(
+            ["usuario_id"],
+            ["usuario.id"],
+        ),
+        sa.PrimaryKeyConstraint("id"),
+    )
+    op.create_index(op.f("ix_uso_ia_usuario_id"), "uso_ia", ["usuario_id"], unique=False)
     op.add_column("fundo", sa.Column("usuario_id", sa.Integer(), nullable=True))
     op.create_foreign_key("fk_fundo_usuario", "fundo", "usuario", ["usuario_id"], ["id"])
     op.alter_column(
@@ -52,5 +70,7 @@ def downgrade() -> None:
     )
     op.drop_constraint("fk_fundo_usuario", "fundo", type_="foreignkey")
     op.drop_column("fundo", "usuario_id")
+    op.drop_index(op.f("ix_uso_ia_usuario_id"), table_name="uso_ia")
+    op.drop_table("uso_ia")
     op.drop_table("usuario")
     # ### end Alembic commands ###
