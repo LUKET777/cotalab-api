@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     postgres_port: int = 5432
     brapi_token: str | None = None
 
+    jwt_segredo: str
+    jwt_horas: int = 8
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

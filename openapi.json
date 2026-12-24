@@ -32,6 +32,124 @@
         }
       }
     },
+    "/auth/cadastro": {
+      "post": {
+        "tags": [
+          "login"
+        ],
+        "summary": "Criar conta",
+        "description": "A senha é guardada com hash argon2.",
+        "operationId": "cadastrar_auth_cadastro_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credenciais"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "email": "demo@cotalab.dev"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Regra de negócio não permite a operação"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "login"
+        ],
+        "summary": "Entrar",
+        "description": "Devolve um token JWT para o cabeçalho Authorization: Bearer.",
+        "operationId": "entrar_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credenciais"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                },
+                "example": {
+                  "access_token": "eyJhbGciOi...",
+                  "token_type": "bearer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        }
+      }
+    },
+    "/auth/eu": {
+      "get": {
+        "tags": [
+          "login"
+        ],
+        "summary": "Quem sou eu",
+        "description": "Usuário dono do token.",
+        "operationId": "eu_auth_eu_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "email": "demo@cotalab.dev"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/ativos": {
       "get": {
         "tags": [
@@ -62,8 +180,16 @@
                 ]
               }
             }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -99,13 +225,21 @@
               }
             }
           },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
           "409": {
             "description": "Regra de negócio não permite a operação"
           },
           "422": {
             "description": "Dados inválidos, com a mensagem de cada campo"
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/ativos/{ativo_id}": {
@@ -116,6 +250,11 @@
         "summary": "Buscar ativo",
         "description": "Um ativo pelo id.",
         "operationId": "buscar_ativos__ativo_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "ativo_id",
@@ -144,6 +283,9 @@
               }
             }
           },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
           "404": {
             "description": "Registro não encontrado (ou de outro usuário)"
           },
@@ -166,6 +308,11 @@
         "summary": "Alterar ativo",
         "description": "Só os campos enviados mudam.",
         "operationId": "alterar_ativos__ativo_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "ativo_id",
@@ -204,6 +351,9 @@
               }
             }
           },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
           "404": {
             "description": "Registro não encontrado (ou de outro usuário)"
           },
@@ -222,6 +372,11 @@
         "summary": "Excluir ativo",
         "description": "Só exclui ativo sem boletas nem preços. Sem corpo na resposta (204).",
         "operationId": "excluir_ativos__ativo_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "ativo_id",
@@ -236,6 +391,9 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
           },
           "404": {
             "description": "Registro não encontrado (ou de outro usuário)"
@@ -256,6 +414,91 @@
         }
       }
     },
+    "/fundos": {
+      "get": {
+        "tags": [
+          "fundos"
+        ],
+        "summary": "Listar meus fundos",
+        "description": "Só os fundos do usuário logado.",
+        "operationId": "listar_fundos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FundoResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Fundos Get"
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "nome": "Fundo CotaLab"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "fundos"
+        ],
+        "summary": "Criar fundo",
+        "description": "O fundo nasce sem cotistas.",
+        "operationId": "criar_fundos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundoCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundoResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "nome": "Fundo CotaLab"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/fundos/{fundo_id}/posicao": {
       "get": {
         "tags": [
@@ -264,6 +507,11 @@
         "summary": "Posição numa data",
         "description": "Quantidade e preço médio por ativo.",
         "operationId": "posicao_fundos__fundo_id__posicao_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "fundo_id",
@@ -308,6 +556,9 @@
               }
             }
           },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
           "404": {
             "description": "Registro não encontrado (ou de outro usuário)"
           },
@@ -325,6 +576,11 @@
         "summary": "Carteira marcada a mercado",
         "description": "Posição com preço atual, valor, % do PL, caixa e PL.",
         "operationId": "carteira_fundos__fundo_id__carteira_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "fundo_id",
@@ -381,6 +637,9 @@
               }
             }
           },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
           "404": {
             "description": "Registro não encontrado (ou de outro usuário)"
           },
@@ -398,6 +657,11 @@
         "summary": "Histórico de cotas",
         "description": "Cota e PL por dia, com o CDI acumulado desde o início do período.",
         "operationId": "cotas_fundos__fundo_id__cotas_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "fundo_id",
@@ -449,6 +713,9 @@
               }
             }
           },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
           "404": {
             "description": "Registro não encontrado (ou de outro usuário)"
           },
@@ -466,6 +733,11 @@
         "summary": "Rentabilidade contra o CDI",
         "description": "Valores em %, acumulados por juros compostos.",
         "operationId": "rentabilidade_fundos__fundo_id__rentabilidade_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "fundo_id",
@@ -515,6 +787,9 @@
               }
             }
           },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
           "404": {
             "description": "Registro não encontrado (ou de outro usuário)"
           },
@@ -539,6 +814,11 @@
         "summary": "Listar boletas",
         "description": "Da mais nova para a mais antiga.",
         "operationId": "boletas_fundos__fundo_id__boletas_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "fundo_id",
@@ -576,6 +856,9 @@
               }
             }
           },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
           "404": {
             "description": "Registro não encontrado (ou de outro usuário)"
           },
@@ -600,6 +883,11 @@
         "summary": "Listar aplicações e resgates",
         "description": "Por data.",
         "operationId": "movimentacoes_fundos__fundo_id__movimentacoes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "fundo_id",
@@ -636,6 +924,9 @@
               }
             }
           },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
           "404": {
             "description": "Registro não encontrado (ou de outro usuário)"
           },
@@ -658,6 +949,11 @@
         "summary": "Registrar aplicação ou resgate",
         "description": "Usa a cota do próprio dia: muda a quantidade de cotas, não o valor da cota.",
         "operationId": "movimentar_fundos__fundo_id__movimentacoes_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "fundo_id",
@@ -697,6 +993,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
           },
           "404": {
             "description": "Registro não encontrado (ou de outro usuário)"
@@ -748,6 +1047,9 @@
               }
             }
           },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
           "404": {
             "description": "Registro não encontrado (ou de outro usuário)"
           },
@@ -757,7 +1059,12 @@
           "422": {
             "description": "Dados inválidos, com a mensagem de cada campo"
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/precos": {
@@ -796,6 +1103,9 @@
               }
             }
           },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
           "404": {
             "description": "Registro não encontrado (ou de outro usuário)"
           },
@@ -805,7 +1115,12 @@
           "422": {
             "description": "Dados inválidos, com a mensagem de cada campo"
           }
-        }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     }
   },
@@ -1101,6 +1416,63 @@
           "valor_cota"
         ],
         "title": "CotaResponse"
+      },
+      "Credenciais": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "senha": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Senha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "senha"
+        ],
+        "title": "Credenciais"
+      },
+      "FundoCreate": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "FundoCreate"
+      },
+      "FundoResponse": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "id"
+        ],
+        "title": "FundoResponse"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1441,6 +1813,42 @@
         ],
         "title": "RentabilidadeResponse"
       },
+      "TokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token"
+        ],
+        "title": "TokenResponse"
+      },
+      "UsuarioResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email"
+        ],
+        "title": "UsuarioResponse"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -1480,6 +1888,12 @@
           "type"
         ],
         "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

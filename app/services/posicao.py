@@ -28,8 +28,10 @@ def calcular_preco_medio(boletas: list[Boleta]) -> tuple[Decimal, Decimal]:
     return quantidade, preco_medio.quantize(OITO_CASAS)
 
 
-def posicao_do_fundo(db: Session, fundo_id: int, data: date) -> list[PosicaoResponse]:
-    fundo_service.buscar(db, fundo_id)
+def posicao_do_fundo(
+    db: Session, fundo_id: int, data: date, usuario_id: int
+) -> list[PosicaoResponse]:
+    fundo_service.buscar_do_usuario(db, fundo_id, usuario_id)
 
     por_ativo: dict[int, list[Boleta]] = {}
     for boleta in boleta_repository.listar_do_fundo_ate(db, fundo_id, data):

@@ -10,9 +10,11 @@ from app.services import cota
 from app.services.posicao import posicao_do_fundo
 
 
-def carteira_do_fundo(db: Session, fundo_id: int, data: date) -> CarteiraResponse:
+def carteira_do_fundo(
+    db: Session, fundo_id: int, data: date, usuario_id: int
+) -> CarteiraResponse:
     """Posição marcada a mercado: valor de cada ativo, caixa, PL e % do PL."""
-    posicoes = posicao_do_fundo(db, fundo_id, data)
+    posicoes = posicao_do_fundo(db, fundo_id, data, usuario_id)
     ids = [p.ativo_id for p in posicoes]
 
     precos: dict[int, tuple[Decimal, date]] = {}

@@ -2,11 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.routers.deps import usuario_atual
 from app.routers.documentacao import doc
 from app.schemas.ativo import AtivoCreate, AtivoResponse, AtivoUpdate
 from app.services import ativo as service
 
-router = APIRouter(prefix="/ativos", tags=["ativos"])
+router = APIRouter(
+    prefix="/ativos", tags=["ativos"], dependencies=[Depends(usuario_atual)]
+)
 
 NAO_ENCONTRADO = "Ativo não encontrado"
 ATIVO = {"id": 1, "ticker": "ALFA3", "nome": "Alfa", "tipo": "acao"}
@@ -15,7 +18,7 @@ ATIVO = {"id": 1, "ticker": "ALFA3", "nome": "Alfa", "tipo": "acao"}
 @router.get(
     "",
     response_model=list[AtivoResponse],
-    **doc("Listar ativos", "Todos os ativos cadastrados.", [ATIVO], ()),
+    **doc("Listar ativos", "Todos os ativos cadastrados.", [ATIVO], (401,)),
 )
 def listar(db: Session = Depends(get_db)):
     return service.listar_ativos(db)
@@ -24,7 +27,7 @@ def listar(db: Session = Depends(get_db)):
 @router.get(
     "/{ativo_id}",
     response_model=AtivoResponse,
-    **doc("Buscar ativo", "Um ativo pelo id.", ATIVO, (404,)),
+    **doc("Buscar ativo", "Um ativo pelo id.", ATIVO, (401, 404)),
 )
 def buscar(ativo_id: int, db: Session = Depends(get_db)):
     try:
@@ -36,7 +39,7 @@ def buscar(ativo_id: int, db: Session = Depends(get_db)):
 @router.post(
     "",
     response_model=AtivoResponse,
-    **doc("Cadastrar ativo", "O ticker é único.", ATIVO, (409, 422), 201),
+    **doc("Cadastrar ativo", "O ticker é único.", ATIVO, (401, 409, 422), 201),
 )
 def criar(dados: AtivoCreate, db: Session = Depends(get_db)):
     try:
@@ -51,7 +54,7 @@ def criar(dados: AtivoCreate, db: Session = Depends(get_db)):
 @router.patch(
     "/{ativo_id}",
     response_model=AtivoResponse,
-    **doc("Alterar ativo", "Só os campos enviados mudam.", ATIVO, (404, 409, 422)),
+    **doc("Alterar ativo", "Só os campos enviados mudam.", ATIVO, (401, 404, 409, 422)),
 )
 def alterar(ativo_id: int, dados: AtivoUpdate, db: Session = Depends(get_db)):
     try:
@@ -70,7 +73,7 @@ def alterar(ativo_id: int, dados: AtivoUpdate, db: Session = Depends(get_db)):
     **doc(
         "Excluir ativo",
         "Só exclui ativo sem boletas nem preços. Sem corpo na resposta (204).",
-        erros=(404, 409),
+        erros=(401, 404, 409),
         status=204,
     ),
 )

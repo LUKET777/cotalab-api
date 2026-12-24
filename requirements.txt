@@ -4,6 +4,8 @@ sqlalchemy
 psycopg[binary]
 pydantic-settings
 alembic
+pyjwt
+argon2-cffi
 httpx
 pytest
 pytest-cov

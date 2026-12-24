@@ -37,18 +37,20 @@ def fica_negativa(boletas: list[Boleta]) -> bool:
     )
 
 
-def listar(db: Session, fundo_id: int) -> list[Boleta]:
-    fundo_service.buscar(db, fundo_id)
+def listar(db: Session, fundo_id: int, usuario_id: int) -> list[Boleta]:
+    fundo_service.buscar_do_usuario(db, fundo_id, usuario_id)
     return repository.listar_do_fundo(db, fundo_id)
 
 
-def criar_boletas(db: Session, lista: list[BoletaCreate]) -> list[Boleta]:
+def criar_boletas(
+    db: Session, lista: list[BoletaCreate], usuario_id: int
+) -> list[Boleta]:
     """Grava todas ou nenhuma, e recalcula a cota a partir da boleta mais antiga."""
     novas: list[Boleta] = []
     fundos = sorted({d.fundo_id for d in lista})
     try:
         for fundo_id in fundos:
-            fundo_service.buscar(db, fundo_id, travar=True)
+            fundo_service.buscar_do_usuario(db, fundo_id, usuario_id, travar=True)
         for dados in lista:
             if ativo_repository.buscar_por_id(db, dados.ativo_id) is None:
                 raise AtivoNaoEncontrado

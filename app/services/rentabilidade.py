@@ -29,8 +29,8 @@ def acumular(taxas: list[Decimal]) -> Decimal:
     return (fator - 1) * CEM
 
 
-def rentabilidade(db: Session, fundo_id: int) -> RentabilidadeResponse:
-    fundo_service.buscar(db, fundo_id)
+def rentabilidade(db: Session, fundo_id: int, usuario_id: int) -> RentabilidadeResponse:
+    fundo_service.buscar_do_usuario(db, fundo_id, usuario_id)
     cotas = cota_repository.listar(db, fundo_id)
     if not cotas:
         return RentabilidadeResponse(data=None)
@@ -69,10 +69,10 @@ def rentabilidade(db: Session, fundo_id: int) -> RentabilidadeResponse:
 
 
 def historico(
-    db: Session, fundo_id: int, inicio: date | None = None
+    db: Session, fundo_id: int, usuario_id: int, inicio: date | None = None
 ) -> list[CotaResponse]:
     """Série da cota com o CDI acumulado desde o primeiro dia do período."""
-    fundo_service.buscar(db, fundo_id)
+    fundo_service.buscar_do_usuario(db, fundo_id, usuario_id)
     cotas = cota_repository.listar(db, fundo_id, inicio)
     if not cotas:
         return []

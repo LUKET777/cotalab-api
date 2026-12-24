@@ -6,6 +6,7 @@ from app.models.cota_diaria import CotaDiaria
 from app.models.fundo import Fundo
 from app.models.movimentacao_cotista import MovimentacaoCotista
 from app.models.preco_diario import PrecoDiario
+from app.models.usuario import Usuario
 
 __all__ = [
     "Base",
@@ -16,4 +17,5 @@ __all__ = [
     "CotaDiaria",
     "MovimentacaoCotista",
     "PrecoDiario",
+    "Usuario",
 ]
