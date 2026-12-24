@@ -1,0 +1,21 @@
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.errors import NaoEncontrado
+from app.schemas.preco import PrecoCreate
+from app.services.ativo import AtivoNaoEncontrado, buscar_ativo
+from app.services.preco_diario import gravar_preco
+
+router = APIRouter(prefix="/precos", tags=["preços"])
+
+
+@router.put(
+    "",
+)
+def gravar(dados: PrecoCreate, db: Session = Depends(get_db)) -> dict[str, str]:
+    try:
+        buscar_ativo(db, dados.ativo_id)
+    except AtivoNaoEncontrado:
+        raise NaoEncontrado("Ativo não encontrado")
+    return {"resultado": gravar_preco(db, dados.ativo_id, dados.data, dados.preco)}

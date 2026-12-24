@@ -1,13 +1,12 @@
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
-from app.errors import erro_validacao
-from app.routers import ativo, boleta, health, posicao
+from app.errors import ErroDeNegocio, erro_de_negocio, erro_validacao
+from app.routers import ativo, boleta, fundo, health, preco
 
 app = FastAPI()
 app.add_exception_handler(RequestValidationError, erro_validacao)
+app.add_exception_handler(ErroDeNegocio, erro_de_negocio)
 
-app.include_router(health.router)
-app.include_router(ativo.router)
-app.include_router(boleta.router)
-app.include_router(posicao.router)
+for modulo in (health, ativo, fundo, boleta, preco):
+    app.include_router(modulo.router)
