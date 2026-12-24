@@ -1,0 +1,2288 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CotaLab API",
+    "description": "Mini backoffice de um fundo de investimentos fictício.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Saúde da API",
+        "description": "Diz se a API está de pé e se fala com o banco.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                },
+                "example": {
+                  "status": "disponivel",
+                  "banco": "funcionando"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/auth/cadastro": {
+      "post": {
+        "tags": [
+          "login"
+        ],
+        "summary": "Criar conta",
+        "description": "A senha é guardada com hash argon2.",
+        "operationId": "cadastrar_auth_cadastro_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credenciais"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "email": "demo@cotalab.dev"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Regra de negócio não permite a operação"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "login"
+        ],
+        "summary": "Entrar",
+        "description": "Devolve um token JWT para o cabeçalho Authorization: Bearer.",
+        "operationId": "entrar_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credenciais"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                },
+                "example": {
+                  "access_token": "eyJhbGciOi...",
+                  "token_type": "bearer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        }
+      }
+    },
+    "/auth/eu": {
+      "get": {
+        "tags": [
+          "login"
+        ],
+        "summary": "Quem sou eu",
+        "description": "Usuário dono do token.",
+        "operationId": "eu_auth_eu_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "email": "demo@cotalab.dev"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/ativos": {
+      "get": {
+        "tags": [
+          "ativos"
+        ],
+        "summary": "Listar ativos",
+        "description": "Todos os ativos cadastrados.",
+        "operationId": "listar_ativos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AtivoResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Ativos Get"
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "ticker": "ALFA3",
+                    "nome": "Alfa",
+                    "tipo": "acao"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "ativos"
+        ],
+        "summary": "Cadastrar ativo",
+        "description": "O ticker é único.",
+        "operationId": "criar_ativos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtivoCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtivoResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "ticker": "ALFA3",
+                  "nome": "Alfa",
+                  "tipo": "acao"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "409": {
+            "description": "Regra de negócio não permite a operação"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/ativos/{ativo_id}": {
+      "get": {
+        "tags": [
+          "ativos"
+        ],
+        "summary": "Buscar ativo",
+        "description": "Um ativo pelo id.",
+        "operationId": "buscar_ativos__ativo_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ativo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ativo Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtivoResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "ticker": "ALFA3",
+                  "nome": "Alfa",
+                  "tipo": "acao"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "ativos"
+        ],
+        "summary": "Alterar ativo",
+        "description": "Só os campos enviados mudam.",
+        "operationId": "alterar_ativos__ativo_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ativo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ativo Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtivoUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtivoResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "ticker": "ALFA3",
+                  "nome": "Alfa",
+                  "tipo": "acao"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "409": {
+            "description": "Regra de negócio não permite a operação"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ativos"
+        ],
+        "summary": "Excluir ativo",
+        "description": "Só exclui ativo sem boletas nem preços. Sem corpo na resposta (204).",
+        "operationId": "excluir_ativos__ativo_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ativo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ativo Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "409": {
+            "description": "Regra de negócio não permite a operação"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fundos": {
+      "get": {
+        "tags": [
+          "fundos"
+        ],
+        "summary": "Listar meus fundos",
+        "description": "Só os fundos do usuário logado.",
+        "operationId": "listar_fundos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FundoResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Fundos Get"
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "nome": "Fundo CotaLab"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "fundos"
+        ],
+        "summary": "Criar fundo",
+        "description": "O fundo nasce sem cotistas.",
+        "operationId": "criar_fundos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundoCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundoResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "nome": "Fundo CotaLab"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/fundos/{fundo_id}/posicao": {
+      "get": {
+        "tags": [
+          "fundos"
+        ],
+        "summary": "Posição numa data",
+        "description": "Quantidade e preço médio por ativo.",
+        "operationId": "posicao_fundos__fundo_id__posicao_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fundo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Fundo Id"
+            }
+          },
+          {
+            "name": "data",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Data"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PosicaoResponse"
+                  },
+                  "title": "Response Posicao Fundos  Fundo Id  Posicao Get"
+                },
+                "example": [
+                  {
+                    "ativo_id": 1,
+                    "ticker": "ALFA3",
+                    "quantidade": "100",
+                    "preco_medio": "20"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        }
+      }
+    },
+    "/fundos/{fundo_id}/carteira": {
+      "get": {
+        "tags": [
+          "fundos"
+        ],
+        "summary": "Carteira marcada a mercado",
+        "description": "Posição com preço atual, valor, % do PL, caixa e PL.",
+        "operationId": "carteira_fundos__fundo_id__carteira_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fundo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Fundo Id"
+            }
+          },
+          {
+            "name": "data",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Data"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarteiraResponse"
+                },
+                "example": {
+                  "data": "2026-12-11",
+                  "itens": [
+                    {
+                      "ativo_id": 1,
+                      "ticker": "ALFA3",
+                      "quantidade": "100",
+                      "preco_medio": "20",
+                      "preco_atual": "25",
+                      "data_preco": "2026-12-11",
+                      "valor": "2500.00",
+                      "percentual_pl": "20.00"
+                    }
+                  ],
+                  "caixa": "10000.00",
+                  "pl": "12500.00"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        }
+      }
+    },
+    "/fundos/{fundo_id}/cotas": {
+      "get": {
+        "tags": [
+          "fundos"
+        ],
+        "summary": "Histórico de cotas",
+        "description": "Cota e PL por dia, com o CDI acumulado desde o início do período.",
+        "operationId": "cotas_fundos__fundo_id__cotas_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fundo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Fundo Id"
+            }
+          },
+          {
+            "name": "inicio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Inicio"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CotaResponse"
+                  },
+                  "title": "Response Cotas Fundos  Fundo Id  Cotas Get"
+                },
+                "example": [
+                  {
+                    "data": "2026-12-11",
+                    "pl": "130000.00",
+                    "valor_cota": "1.08333333",
+                    "cdi_acumulado": "0.1801"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        }
+      }
+    },
+    "/fundos/{fundo_id}/rentabilidade": {
+      "get": {
+        "tags": [
+          "fundos"
+        ],
+        "summary": "Rentabilidade contra o CDI",
+        "description": "Valores em %, acumulados por juros compostos.",
+        "operationId": "rentabilidade_fundos__fundo_id__rentabilidade_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fundo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Fundo Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentabilidadeResponse"
+                },
+                "example": {
+                  "data": "2026-12-11",
+                  "no_dia": {
+                    "inicio": "2026-12-07",
+                    "fundo": "8.3333",
+                    "cdi": "0.1801",
+                    "percentual_do_cdi": "4627.0461"
+                  },
+                  "no_mes": {
+                    "inicio": "2026-12-07",
+                    "fundo": "8.3333",
+                    "cdi": "0.1801",
+                    "percentual_do_cdi": "4627.0461"
+                  },
+                  "doze_meses": {
+                    "inicio": "2026-12-07",
+                    "fundo": "8.3333",
+                    "cdi": "0.1801",
+                    "percentual_do_cdi": "4627.0461"
+                  },
+                  "acumulado": {
+                    "inicio": "2026-12-07",
+                    "fundo": "8.3333",
+                    "cdi": "0.1801",
+                    "percentual_do_cdi": "4627.0461"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fundos/{fundo_id}/boletas": {
+      "get": {
+        "tags": [
+          "fundos"
+        ],
+        "summary": "Listar boletas",
+        "description": "Da mais nova para a mais antiga.",
+        "operationId": "boletas_fundos__fundo_id__boletas_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fundo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Fundo Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BoletaResponse"
+                  },
+                  "title": "Response Boletas Fundos  Fundo Id  Boletas Get"
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "fundo_id": 1,
+                    "ativo_id": 1,
+                    "data": "2026-12-07",
+                    "tipo": "compra",
+                    "quantidade": "100",
+                    "preco": "20.00"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fundos/{fundo_id}/movimentacoes": {
+      "get": {
+        "tags": [
+          "fundos"
+        ],
+        "summary": "Listar aplicações e resgates",
+        "description": "Por data.",
+        "operationId": "movimentacoes_fundos__fundo_id__movimentacoes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fundo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Fundo Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MovimentacaoResponse"
+                  },
+                  "title": "Response Movimentacoes Fundos  Fundo Id  Movimentacoes Get"
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "cotista": "Diego",
+                    "data": "2026-12-09",
+                    "tipo": "aplicacao",
+                    "valor": "21000.00",
+                    "quantidade_cotas": "20000"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "fundos"
+        ],
+        "summary": "Registrar aplicação ou resgate",
+        "description": "Usa a cota do próprio dia: muda a quantidade de cotas, não o valor da cota.",
+        "operationId": "movimentar_fundos__fundo_id__movimentacoes_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fundo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Fundo Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovimentacaoCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovimentacaoResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "cotista": "Diego",
+                  "data": "2026-12-09",
+                  "tipo": "aplicacao",
+                  "valor": "21000.00",
+                  "quantidade_cotas": "20000"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "409": {
+            "description": "Regra de negócio não permite a operação"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        }
+      }
+    },
+    "/boletas": {
+      "post": {
+        "tags": [
+          "boletas"
+        ],
+        "summary": "Lançar boleta",
+        "description": "Compra ou venda. Recalcula a cota a partir da data da boleta.",
+        "operationId": "criar_boletas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoletaCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoletaResponse"
+                },
+                "example": {
+                  "id": 1,
+                  "fundo_id": 1,
+                  "ativo_id": 1,
+                  "data": "2026-12-07",
+                  "tipo": "compra",
+                  "quantidade": "100",
+                  "preco": "20.00"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "409": {
+            "description": "Regra de negócio não permite a operação"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/boletas/lote": {
+      "post": {
+        "tags": [
+          "boletas"
+        ],
+        "summary": "Lançar várias boletas",
+        "description": "Usada depois de revisar uma nota de corretagem: grava todas ou nenhuma.",
+        "operationId": "criar_lote_boletas_lote_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoletaLote"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BoletaResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Criar Lote Boletas Lote Post"
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "fundo_id": 1,
+                    "ativo_id": 1,
+                    "data": "2026-12-07",
+                    "tipo": "compra",
+                    "quantidade": "100",
+                    "preco": "20.00"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "409": {
+            "description": "Regra de negócio não permite a operação"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/precos": {
+      "put": {
+        "tags": [
+          "preços"
+        ],
+        "summary": "Informar preço manualmente",
+        "description": "Para títulos, CDB e dias fora da brapi. Recalcula as cotas a partir da data.",
+        "operationId": "gravar_precos_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrecoCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Gravar Precos Put"
+                },
+                "example": {
+                  "resultado": "criado"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "409": {
+            "description": "Regra de negócio não permite a operação"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/fundos/{fundo_id}/assistente": {
+      "post": {
+        "tags": [
+          "IA"
+        ],
+        "summary": "Perguntar ao assistente",
+        "description": "Resposta em streaming (Server-Sent Events). Eventos: ferramenta, texto, erro e fim (com os dados consultados).",
+        "operationId": "perguntar_fundos__fundo_id__assistente_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fundo_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Fundo Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pergunta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "404": {
+            "description": "Registro não encontrado (ou de outro usuário)"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          },
+          "429": {
+            "description": "Limite diário de uso da IA atingido"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        }
+      }
+    },
+    "/notas": {
+      "post": {
+        "tags": [
+          "IA"
+        ],
+        "summary": "Ler nota de corretagem (PDF)",
+        "description": "A IA devolve as operações para revisão. Nada é gravado aqui.",
+        "operationId": "ler_nota_notas_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_ler_nota_notas_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotaResponse"
+                },
+                "example": {
+                  "data": "2026-12-10",
+                  "itens": [
+                    {
+                      "tipo": "compra",
+                      "ticker": "ALFA3",
+                      "quantidade": "100",
+                      "preco": "24.00",
+                      "ativo_id": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "413": {
+            "description": "Arquivo grande demais"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          },
+          "429": {
+            "description": "Limite diário de uso da IA atingido"
+          },
+          "502": {
+            "description": "A API de IA falhou"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/ia/uso": {
+      "get": {
+        "tags": [
+          "IA"
+        ],
+        "summary": "Meu uso de IA",
+        "description": "Tokens e custo estimado das últimas 50 chamadas.",
+        "operationId": "uso_ia_uso_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UsoIaResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Uso Ia Uso Get"
+                },
+                "example": [
+                  {
+                    "criado_em": "2026-12-11T10:00:00Z",
+                    "recurso": "assistente",
+                    "modelo": "claude-sonnet-5-6",
+                    "tokens_entrada": 1500,
+                    "tokens_saida": 300,
+                    "custo_usd": "0.006000"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AtivoCreate": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Ticker"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "acao",
+              "titulo_publico",
+              "cdb"
+            ],
+            "title": "Tipo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "nome",
+          "tipo"
+        ],
+        "title": "AtivoCreate"
+      },
+      "AtivoResponse": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Ticker"
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "acao",
+              "titulo_publico",
+              "cdb"
+            ],
+            "title": "Tipo"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "nome",
+          "tipo",
+          "id"
+        ],
+        "title": "AtivoResponse"
+      },
+      "AtivoUpdate": {
+        "properties": {
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticker"
+          },
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "acao",
+                  "titulo_publico",
+                  "cdb"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo"
+          }
+        },
+        "type": "object",
+        "title": "AtivoUpdate"
+      },
+      "Body_ler_nota_notas_post": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Arquivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo"
+        ],
+        "title": "Body_ler_nota_notas_post"
+      },
+      "BoletaCreate": {
+        "properties": {
+          "fundo_id": {
+            "type": "integer",
+            "title": "Fundo Id"
+          },
+          "ativo_id": {
+            "type": "integer",
+            "title": "Ativo Id"
+          },
+          "data": {
+            "type": "string",
+            "format": "date",
+            "title": "Data"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "compra",
+              "venda"
+            ],
+            "title": "Tipo"
+          },
+          "quantidade": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantidade"
+          },
+          "preco": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Preco"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fundo_id",
+          "ativo_id",
+          "data",
+          "tipo",
+          "quantidade",
+          "preco"
+        ],
+        "title": "BoletaCreate"
+      },
+      "BoletaLote": {
+        "properties": {
+          "boletas": {
+            "items": {
+              "$ref": "#/components/schemas/BoletaCreate"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Boletas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "boletas"
+        ],
+        "title": "BoletaLote"
+      },
+      "BoletaResponse": {
+        "properties": {
+          "fundo_id": {
+            "type": "integer",
+            "title": "Fundo Id"
+          },
+          "ativo_id": {
+            "type": "integer",
+            "title": "Ativo Id"
+          },
+          "data": {
+            "type": "string",
+            "format": "date",
+            "title": "Data"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "compra",
+              "venda"
+            ],
+            "title": "Tipo"
+          },
+          "quantidade": {
+            "type": "string",
+            "title": "Quantidade"
+          },
+          "preco": {
+            "type": "string",
+            "title": "Preco"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fundo_id",
+          "ativo_id",
+          "data",
+          "tipo",
+          "quantidade",
+          "preco",
+          "id"
+        ],
+        "title": "BoletaResponse"
+      },
+      "CarteiraResponse": {
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date",
+            "title": "Data"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemCarteira"
+            },
+            "type": "array",
+            "title": "Itens"
+          },
+          "caixa": {
+            "type": "string",
+            "title": "Caixa"
+          },
+          "pl": {
+            "type": "string",
+            "title": "Pl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "itens",
+          "caixa",
+          "pl"
+        ],
+        "title": "CarteiraResponse"
+      },
+      "CotaResponse": {
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date",
+            "title": "Data"
+          },
+          "pl": {
+            "type": "string",
+            "title": "Pl"
+          },
+          "valor_cota": {
+            "type": "string",
+            "title": "Valor Cota"
+          },
+          "cdi_acumulado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cdi Acumulado"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "pl",
+          "valor_cota"
+        ],
+        "title": "CotaResponse"
+      },
+      "Credenciais": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "senha": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Senha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "senha"
+        ],
+        "title": "Credenciais"
+      },
+      "FundoCreate": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nome"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "title": "FundoCreate"
+      },
+      "FundoResponse": {
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nome",
+          "id"
+        ],
+        "title": "FundoResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "banco": {
+            "type": "string",
+            "title": "Banco"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "banco"
+        ],
+        "title": "HealthResponse"
+      },
+      "ItemCarteira": {
+        "properties": {
+          "ativo_id": {
+            "type": "integer",
+            "title": "Ativo Id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "quantidade": {
+            "type": "string",
+            "title": "Quantidade"
+          },
+          "preco_medio": {
+            "type": "string",
+            "title": "Preco Medio"
+          },
+          "preco_atual": {
+            "type": "string",
+            "title": "Preco Atual"
+          },
+          "data_preco": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Preco"
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "percentual_pl": {
+            "type": "string",
+            "title": "Percentual Pl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ativo_id",
+          "ticker",
+          "quantidade",
+          "preco_medio",
+          "preco_atual",
+          "data_preco",
+          "valor",
+          "percentual_pl"
+        ],
+        "title": "ItemCarteira"
+      },
+      "ItemNota": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "compra",
+              "venda"
+            ],
+            "title": "Tipo"
+          },
+          "ticker": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Ticker"
+          },
+          "quantidade": {
+            "type": "string",
+            "title": "Quantidade"
+          },
+          "preco": {
+            "type": "string",
+            "title": "Preco"
+          },
+          "ativo_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ativo Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "ticker",
+          "quantidade",
+          "preco"
+        ],
+        "title": "ItemNota",
+        "description": "Validação do que o modelo devolveu."
+      },
+      "MovimentacaoCreate": {
+        "properties": {
+          "cotista": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Cotista"
+          },
+          "data": {
+            "type": "string",
+            "format": "date",
+            "title": "Data"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "aplicacao",
+              "resgate"
+            ],
+            "title": "Tipo"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cotista",
+          "data",
+          "tipo",
+          "valor"
+        ],
+        "title": "MovimentacaoCreate"
+      },
+      "MovimentacaoResponse": {
+        "properties": {
+          "cotista": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Cotista"
+          },
+          "data": {
+            "type": "string",
+            "format": "date",
+            "title": "Data"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "aplicacao",
+              "resgate"
+            ],
+            "title": "Tipo"
+          },
+          "valor": {
+            "type": "string",
+            "title": "Valor"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "quantidade_cotas": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantidade Cotas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cotista",
+          "data",
+          "tipo",
+          "valor",
+          "id",
+          "quantidade_cotas"
+        ],
+        "title": "MovimentacaoResponse"
+      },
+      "NotaResponse": {
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date",
+            "title": "Data"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemNota"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Itens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "itens"
+        ],
+        "title": "NotaResponse"
+      },
+      "Pergunta": {
+        "properties": {
+          "pergunta": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Pergunta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pergunta"
+        ],
+        "title": "Pergunta"
+      },
+      "Periodo": {
+        "properties": {
+          "inicio": {
+            "type": "string",
+            "format": "date",
+            "title": "Inicio"
+          },
+          "fundo": {
+            "type": "string",
+            "title": "Fundo"
+          },
+          "cdi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cdi"
+          },
+          "percentual_do_cdi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentual Do Cdi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inicio",
+          "fundo",
+          "cdi",
+          "percentual_do_cdi"
+        ],
+        "title": "Periodo"
+      },
+      "PosicaoResponse": {
+        "properties": {
+          "ativo_id": {
+            "type": "integer",
+            "title": "Ativo Id"
+          },
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "quantidade": {
+            "type": "string",
+            "title": "Quantidade"
+          },
+          "preco_medio": {
+            "type": "string",
+            "title": "Preco Medio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ativo_id",
+          "ticker",
+          "quantidade",
+          "preco_medio"
+        ],
+        "title": "PosicaoResponse"
+      },
+      "PrecoCreate": {
+        "properties": {
+          "ativo_id": {
+            "type": "integer",
+            "title": "Ativo Id"
+          },
+          "data": {
+            "type": "string",
+            "format": "date",
+            "title": "Data"
+          },
+          "preco": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Preco"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ativo_id",
+          "data",
+          "preco"
+        ],
+        "title": "PrecoCreate"
+      },
+      "RentabilidadeResponse": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "no_dia": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Periodo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "no_mes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Periodo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "doze_meses": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Periodo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "acumulado": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Periodo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "RentabilidadeResponse"
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token"
+        ],
+        "title": "TokenResponse"
+      },
+      "UsoIaResponse": {
+        "properties": {
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "recurso": {
+            "type": "string",
+            "title": "Recurso"
+          },
+          "modelo": {
+            "type": "string",
+            "title": "Modelo"
+          },
+          "tokens_entrada": {
+            "type": "integer",
+            "title": "Tokens Entrada"
+          },
+          "tokens_saida": {
+            "type": "integer",
+            "title": "Tokens Saida"
+          },
+          "custo_usd": {
+            "type": "string",
+            "title": "Custo Usd"
+          }
+        },
+        "type": "object",
+        "required": [
+          "criado_em",
+          "recurso",
+          "modelo",
+          "tokens_entrada",
+          "tokens_saida",
+          "custo_usd"
+        ],
+        "title": "UsoIaResponse"
+      },
+      "UsuarioResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email"
+        ],
+        "title": "UsuarioResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

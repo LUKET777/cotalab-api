@@ -6,14 +6,10 @@ from sqlalchemy.orm import Session
 from app.models import Boleta
 from app.repositories import ativo as ativo_repository
 from app.repositories import boleta as boleta_repository
-from app.repositories import fundo as fundo_repository
 from app.schemas.posicao import PosicaoResponse
+from app.services import fundo as fundo_service
 
 OITO_CASAS = Decimal("0.00000001")
-
-
-class FundoNaoEncontrado(Exception):
-    pass
 
 
 def calcular_preco_medio(boletas: list[Boleta]) -> tuple[Decimal, Decimal]:
@@ -32,9 +28,10 @@ def calcular_preco_medio(boletas: list[Boleta]) -> tuple[Decimal, Decimal]:
     return quantidade, preco_medio.quantize(OITO_CASAS)
 
 
-def posicao_do_fundo(db: Session, fundo_id: int, data: date) -> list[PosicaoResponse]:
-    if fundo_repository.buscar_por_id(db, fundo_id) is None:
-        raise FundoNaoEncontrado
+def posicao_do_fundo(
+    db: Session, fundo_id: int, data: date, usuario_id: int
+) -> list[PosicaoResponse]:
+    fundo_service.buscar_do_usuario(db, fundo_id, usuario_id)
 
     por_ativo: dict[int, list[Boleta]] = {}
     for boleta in boleta_repository.listar_do_fundo_ate(db, fundo_id, data):

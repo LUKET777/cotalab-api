@@ -16,4 +16,5 @@ class MovimentacaoCotista(Base):
     data: Mapped[date] = mapped_column()
     tipo: Mapped[str] = mapped_column(String(20))
     valor: Mapped[Decimal] = mapped_column(Numeric(18, 2))
-    quantidade_cotas: Mapped[Decimal] = mapped_column(Numeric(18, 8))
+    # fica vazia até existir cota para a data (preenchida pelo recálculo)
+    quantidade_cotas: Mapped[Decimal | None] = mapped_column(Numeric(18, 8))

@@ -28,7 +28,9 @@ def importar_cdi(db: Session, data: date) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Importa o CDI diário")
-    parser.add_argument("--data", required=True, type=date.fromisoformat, help="AAAA-MM-DD")
+    parser.add_argument(
+        "--data", required=True, type=date.fromisoformat, help="AAAA-MM-DD"
+    )
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
