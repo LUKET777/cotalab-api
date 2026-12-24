@@ -13,9 +13,7 @@ logger = logging.getLogger("importar_precos")
 
 
 def importar_precos(db: Session, data: date) -> int:
-    ativos = [
-        (a.id, a.ticker) for a in ativo_repository.listar(db) if a.tipo == "acao"
-    ]
+    ativos = [(a.id, a.ticker) for a in ativo_repository.listar(db) if a.tipo == "acao"]
     erros = 0
 
     for ativo_id, ticker in ativos:
@@ -37,7 +35,9 @@ def importar_precos(db: Session, data: date) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Importa preços de fechamento")
-    parser.add_argument("--data", required=True, type=date.fromisoformat, help="AAAA-MM-DD")
+    parser.add_argument(
+        "--data", required=True, type=date.fromisoformat, help="AAAA-MM-DD"
+    )
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
