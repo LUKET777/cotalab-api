@@ -2,20 +2,30 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.routers.documentacao import doc
 from app.schemas.ativo import AtivoCreate, AtivoResponse, AtivoUpdate
 from app.services import ativo as service
 
-router = APIRouter(prefix="/ativos")
+router = APIRouter(prefix="/ativos", tags=["ativos"])
 
 NAO_ENCONTRADO = "Ativo não encontrado"
+ATIVO = {"id": 1, "ticker": "ALFA3", "nome": "Alfa", "tipo": "acao"}
 
 
-@router.get("", response_model=list[AtivoResponse])
+@router.get(
+    "",
+    response_model=list[AtivoResponse],
+    **doc("Listar ativos", "Todos os ativos cadastrados.", [ATIVO], ()),
+)
 def listar(db: Session = Depends(get_db)):
     return service.listar_ativos(db)
 
 
-@router.get("/{ativo_id}", response_model=AtivoResponse)
+@router.get(
+    "/{ativo_id}",
+    response_model=AtivoResponse,
+    **doc("Buscar ativo", "Um ativo pelo id.", ATIVO, (404,)),
+)
 def buscar(ativo_id: int, db: Session = Depends(get_db)):
     try:
         return service.buscar_ativo(db, ativo_id)
@@ -23,7 +33,11 @@ def buscar(ativo_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail=NAO_ENCONTRADO)
 
 
-@router.post("", response_model=AtivoResponse, status_code=201)
+@router.post(
+    "",
+    response_model=AtivoResponse,
+    **doc("Cadastrar ativo", "O ticker é único.", ATIVO, (409, 422), 201),
+)
 def criar(dados: AtivoCreate, db: Session = Depends(get_db)):
     try:
         return service.criar_ativo(db, dados)
@@ -34,7 +48,11 @@ def criar(dados: AtivoCreate, db: Session = Depends(get_db)):
         )
 
 
-@router.patch("/{ativo_id}", response_model=AtivoResponse)
+@router.patch(
+    "/{ativo_id}",
+    response_model=AtivoResponse,
+    **doc("Alterar ativo", "Só os campos enviados mudam.", ATIVO, (404, 409, 422)),
+)
 def alterar(ativo_id: int, dados: AtivoUpdate, db: Session = Depends(get_db)):
     try:
         return service.alterar_ativo(db, ativo_id, dados)
@@ -47,7 +65,15 @@ def alterar(ativo_id: int, dados: AtivoUpdate, db: Session = Depends(get_db)):
         )
 
 
-@router.delete("/{ativo_id}", status_code=204)
+@router.delete(
+    "/{ativo_id}",
+    **doc(
+        "Excluir ativo",
+        "Só exclui ativo sem boletas nem preços. Sem corpo na resposta (204).",
+        erros=(404, 409),
+        status=204,
+    ),
+)
 def excluir(ativo_id: int, db: Session = Depends(get_db)):
     try:
         service.excluir_ativo(db, ativo_id)
