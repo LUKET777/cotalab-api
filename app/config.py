@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     jwt_horas: int = 8
     cors_origens: str = "http://localhost:5173"
 
+    demo_senha: str | None = None
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
