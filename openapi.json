@@ -1239,6 +1239,70 @@
           }
         }
       }
+    },
+    "/notas": {
+      "post": {
+        "tags": [
+          "IA"
+        ],
+        "summary": "Ler nota de corretagem (PDF)",
+        "description": "A IA devolve as operações para revisão. Nada é gravado aqui.",
+        "operationId": "ler_nota_notas_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_ler_nota_notas_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotaResponse"
+                },
+                "example": {
+                  "data": "2026-12-10",
+                  "itens": [
+                    {
+                      "tipo": "compra",
+                      "ticker": "ALFA3",
+                      "quantidade": "100",
+                      "preco": "24.00",
+                      "ativo_id": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem login ou token vencido"
+          },
+          "413": {
+            "description": "Arquivo grande demais"
+          },
+          "422": {
+            "description": "Dados inválidos, com a mensagem de cada campo"
+          },
+          "502": {
+            "description": "A API de IA falhou"
+          },
+          "503": {
+            "description": "Serviço indisponível"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1359,6 +1423,21 @@
         },
         "type": "object",
         "title": "AtivoUpdate"
+      },
+      "Body_ler_nota_notas_post": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Arquivo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arquivo"
+        ],
+        "title": "Body_ler_nota_notas_post"
       },
       "BoletaCreate": {
         "properties": {
@@ -1689,6 +1768,52 @@
         ],
         "title": "ItemCarteira"
       },
+      "ItemNota": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "compra",
+              "venda"
+            ],
+            "title": "Tipo"
+          },
+          "ticker": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Ticker"
+          },
+          "quantidade": {
+            "type": "string",
+            "title": "Quantidade"
+          },
+          "preco": {
+            "type": "string",
+            "title": "Preco"
+          },
+          "ativo_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ativo Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tipo",
+          "ticker",
+          "quantidade",
+          "preco"
+        ],
+        "title": "ItemNota",
+        "description": "Validação do que o modelo devolveu."
+      },
       "MovimentacaoCreate": {
         "properties": {
           "cotista": {
@@ -1783,6 +1908,30 @@
           "quantidade_cotas"
         ],
         "title": "MovimentacaoResponse"
+      },
+      "NotaResponse": {
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date",
+            "title": "Data"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemNota"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Itens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data",
+          "itens"
+        ],
+        "title": "NotaResponse"
       },
       "Pergunta": {
         "properties": {

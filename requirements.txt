@@ -7,6 +7,7 @@ alembic
 pyjwt
 argon2-cffi
 anthropic
+python-multipart
 httpx
 pytest
 pytest-cov

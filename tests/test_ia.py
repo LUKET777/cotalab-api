@@ -9,6 +9,7 @@ import httpx
 from app.config import settings
 from app.ia.cliente import get_cliente_ia
 from app.main import app
+from app.schemas.ia import NotaExtraida
 
 USO = N(input_tokens=1000, output_tokens=100)
 
@@ -98,3 +99,40 @@ def test_sem_chave_a_ia_fica_desligada(cliente, monkeypatch):
 def test_outro_usuario_nao_pergunta_sobre_o_fundo(outro):
     usar(Falso())
     assert perguntar(outro).status_code == 404
+
+
+def enviar_pdf(cliente, conteudo=b"%PDF-1.4 teste"):
+    return cliente.post(
+        "/notas", files={"arquivo": ("nota.pdf", conteudo, "application/pdf")}
+    )
+
+
+def nota(quantidade="100"):
+    return NotaExtraida(
+        data_pregao="2026-12-10",
+        itens=[
+            {
+                "operacao": "compra",
+                "ticker": "alfa3",
+                "quantidade": quantidade,
+                "preco": "24.50",
+            }
+        ],
+    )
+
+
+def test_nota_volta_para_revisao_e_nada_e_gravado(cliente):
+    cliente.post("/ativos", json={"ticker": "ALFA3", "nome": "A", "tipo": "acao"})
+    usar(Falso(nota=nota()))
+
+    corpo = enviar_pdf(cliente).json()
+
+    assert corpo["itens"][0]["ativo_id"] == 1
+    assert corpo["itens"][0]["ticker"] == "ALFA3"
+    assert cliente.get("/fundos/1/boletas").json() == []
+
+
+def test_nota_com_numero_invalido_ou_arquivo_que_nao_e_pdf(cliente):
+    usar(Falso(nota=nota(quantidade="-1")))
+    assert enviar_pdf(cliente).status_code == 422
+    assert enviar_pdf(cliente, b"nao sou pdf").status_code == 422
