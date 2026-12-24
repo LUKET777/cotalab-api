@@ -4,13 +4,13 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.repositories import cota_diaria as cota_repository
 from app.schemas.carteira import CarteiraResponse
 from app.schemas.cota import CotaResponse
 from app.schemas.movimentacao import MovimentacaoCreate, MovimentacaoResponse
 from app.schemas.posicao import PosicaoResponse
-from app.services import fundo as fundo_service
+from app.schemas.rentabilidade import RentabilidadeResponse
 from app.services import movimentacao as movimentacao_service
+from app.services import rentabilidade as rentabilidade_service
 from app.services.carteira import carteira_do_fundo
 from app.services.posicao import posicao_do_fundo
 
@@ -50,8 +50,18 @@ def cotas(
     inicio: date | None = None,
     db: Session = Depends(get_db),
 ):
-    fundo_service.buscar(db, fundo_id)
-    return cota_repository.listar(db, fundo_id, inicio)
+    return rentabilidade_service.historico(db, fundo_id, inicio)
+
+
+@router.get(
+    "/{fundo_id}/rentabilidade",
+    response_model=RentabilidadeResponse,
+)
+def rentabilidade(
+    fundo_id: int,
+    db: Session = Depends(get_db),
+):
+    return rentabilidade_service.rentabilidade(db, fundo_id)
 
 
 @router.get(

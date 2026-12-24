@@ -134,3 +134,4 @@ def test_carteira_marcada_a_mercado(planilha):
 
 def test_fundo_sem_cotistas_nao_tem_cota(cliente):
     assert cliente.get("/fundos/1/cotas").json() == []
+    assert cliente.get("/fundos/1/rentabilidade").json()["data"] is None
