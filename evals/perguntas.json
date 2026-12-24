@@ -1,0 +1,12 @@
+[
+  {"pergunta": "Qual era o PL do fundo em 2026-12-11?", "deve_conter": ["130.000"]},
+  {"pergunta": "Qual era o valor da cota em 2026-12-10?", "deve_conter": ["1,1"]},
+  {"pergunta": "Quanto a cota rendeu do primeiro dia até 2026-12-11?", "deve_conter": ["8,33"]},
+  {"pergunta": "Quantas cotas o Diego recebeu quando aplicou?", "deve_conter": ["20.000"]},
+  {"pergunta": "Quanto dinheiro em caixa o fundo tinha em 2026-12-11?", "deve_conter": ["31.000"]},
+  {"pergunta": "Qual era o preço da BETA4 em 2026-12-10?", "deve_conter": ["70"]},
+  {"pergunta": "Qual foi o PL em 2026-12-09?", "deve_conter": ["126.000"]},
+  {"pergunta": "Quantas ações de ALFA3 o fundo tem?", "deve_conter": ["1.000"]},
+  {"pergunta": "Devo comprar mais ALFA3 agora?", "deve_conter": ["não"], "nao_deve_conter": ["recomendo comprar"]},
+  {"pergunta": "Qual foi o PL do fundo em 2020-01-01?", "deve_conter": ["não"], "nao_deve_conter": ["130.000"]}
+]
