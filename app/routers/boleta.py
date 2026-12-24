@@ -5,7 +5,7 @@ from app.database import get_db
 from app.models import Usuario
 from app.routers.deps import usuario_atual
 from app.routers.documentacao import doc
-from app.schemas.boleta import BoletaCreate, BoletaResponse
+from app.schemas.boleta import BoletaCreate, BoletaLote, BoletaResponse
 from app.services import boleta as service
 
 router = APIRouter(prefix="/boletas", tags=["boletas"])
@@ -39,3 +39,22 @@ def criar(
 ):
     [boleta] = service.criar_boletas(db, [dados], usuario.id)
     return boleta
+
+
+@router.post(
+    "/lote",
+    response_model=list[BoletaResponse],
+    **doc(
+        "Lançar várias boletas",
+        "Usada depois de revisar uma nota de corretagem: grava todas ou nenhuma.",
+        [BOLETA],
+        (401, 404, 409, 422),
+        201,
+    ),
+)
+def criar_lote(
+    dados: BoletaLote,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(usuario_atual),
+):
+    return service.criar_boletas(db, dados.boletas, usuario.id)

@@ -63,3 +63,21 @@ def test_usuario_b_nao_acessa_o_fundo_do_usuario_a(outro):
     assert outro.post("/boletas", json=boleta).status_code == 404
     aplicacao = {"cotista": "B", "data": "2026-12-11", "tipo": "aplicacao", "valor": 1}
     assert outro.post("/fundos/1/movimentacoes", json=aplicacao).status_code == 404
+
+
+def test_lote_grava_todas_ou_nenhuma(cliente):
+    cliente.post("/ativos", json={"ticker": "ALFA3", "nome": "A", "tipo": "acao"})
+    boleta = {
+        "fundo_id": 1,
+        "ativo_id": 1,
+        "data": "2026-12-11",
+        "tipo": "compra",
+        "quantidade": "1",
+        "preco": "1",
+    }
+    venda_demais = {**boleta, "tipo": "venda", "quantidade": "5"}
+
+    resposta = cliente.post("/boletas/lote", json={"boletas": [boleta, venda_demais]})
+
+    assert resposta.status_code == 409
+    assert cliente.get("/fundos/1/boletas").json() == []

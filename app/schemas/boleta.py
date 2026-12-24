@@ -23,6 +23,10 @@ class BoletaCreate(BaseModel):
         return valor
 
 
+class BoletaLote(BaseModel):
+    boletas: list[BoletaCreate] = Field(min_length=1, max_length=100)
+
+
 class BoletaResponse(BoletaCreate):
     model_config = ConfigDict(from_attributes=True)
 
